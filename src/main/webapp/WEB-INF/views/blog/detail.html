@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Blog Detail</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6f9fc;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 80%;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #333;
+            font-size: 28px;
+        }
+
+        /* Info */
+        p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #444;
+        }
+
+        p b {
+            color: #222;
+        }
+
+        /* BACK BUTTON */
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 18px;
+            background: #6c63ff;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.25s;
+        }
+
+        .back-btn:hover {
+            background: #4e45ff;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+    <h2 th:text="${blog.title}"></h2>
+
+    <p>
+        <b>Category:</b>
+        <span th:text="${blog.category.name}"></span>
+    </p>
+
+    <p th:text="${blog.content}"></p>
+
+    <a th:href="@{/blogs}" class="back-btn">Back</a>
+</div>
+
+</body>
+</html>

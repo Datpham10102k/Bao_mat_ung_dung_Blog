@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Blog List</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6f9fc;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 85%;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* TOP BAR */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .top-bar h2 {
+            margin: 0;
+            color: #333;
+        }
+
+        .auth a {
+            text-decoration: none;
+            background: #007bff;
+            padding: 8px 15px;
+            color: white;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+
+        .auth a:hover {
+            background: #0056d2;
+        }
+
+        /* SEARCH */
+        form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        form input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        form button {
+            padding: 10px 18px;
+            background: #28a745;
+            border: none;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        form button:hover {
+            background: #218838;
+        }
+
+        /* ACTION BUTTONS */
+        .actions {
+            margin-bottom: 20px;
+        }
+
+        .actions a button {
+            background: #6c63ff;
+            border: none;
+            padding: 10px 15px;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.25s;
+            margin-right: 10px;
+        }
+
+        .actions a button:hover {
+            background: #4e45ff;
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+        }
+
+        table th, table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        table th {
+            background: #efefef;
+            color: #444;
+            text-align: left;
+        }
+
+        table tr:hover {
+            background: #f5f7ff;
+        }
+
+        /* ACTION LINKS */
+        td a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        td a:hover {
+            color: #0056d2;
+        }
+
+        /* PAGINATION */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 25px;
+            gap: 15px;
+        }
+
+        .pagination a {
+            padding: 6px 12px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+
+        .pagination a:hover {
+            background: #0056d2;
+        }
+
+        .pagination span {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <!-- TIÊU ĐỀ + LOGIN LOGOUT -->
+    <div class="top-bar">
+        <h2>Danh sách Blog</h2>
+
+        <div class="auth">
+            <span sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}">Login</a>
+            </span>
+
+            <span sec:authorize="isAuthenticated()">
+                <a th:href="@{/logout}">Logout</a>
+            </span>
+        </div>
+    </div>
+
+    <!-- FORM SEARCH -->
+    <form th:action="@{/blogs/search}" method="get">
+        <input type="text" name="search" th:value="${search}" placeholder="Search blog...">
+        <button type="submit">Search</button>
+    </form>
+
+    <!-- NÚT THÊM BLOG + CATEGORY (CHỈ HIỆN KHI LOGIN) -->
+    <div class="actions" sec:authorize="isAuthenticated()">
+        <a th:href="@{/blogs/create}"><button>+ Thêm Blog</button></a>
+        <a th:href="@{/categories}"><button>+ Thêm Category</button></a>
+    </div>
+
+    <!-- BẢNG BLOG -->
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Action</th>
+        </tr>
+
+        <tr th:each="b : ${blogs}">
+            <td th:text="${b.id}"></td>
+            <td th:text="${b.title}"></td>
+            <td th:text="${b.category.name}"></td>
+            <td>
+                <a th:href="@{/blogs/{id}(id=${b.id})}">View</a>
+
+                <span sec:authorize="isAuthenticated()">
+                    | <a th:href="@{/blogs/update/{id}(id=${b.id})}">Edit</a>
+                    | <a th:href="@{/blogs/delete/{id}(id=${b.id})}"
+                         onclick="return confirm('Delete this blog?')">Delete</a>
+                </span>
+            </td>
+        </tr>
+    </table>
+
+    <!-- PHÂN TRANG -->
+    <div class="pagination" th:if="${blogs.totalPages > 1}">
+        <a th:if="${blogs.hasPrevious()}"
+           th:href="@{/blogs/page(page=${blogs.number - 1})}">Prev</a>
+
+        <span th:text="${blogs.number + 1}"></span> /
+        <span th:text="${blogs.totalPages}"></span>
+
+        <a th:if="${blogs.hasNext()}"
+           th:href="@{/blogs/page(page=${blogs.number + 1})}">Next</a>
+    </div>
+
+</div>
+
+</body>
+</html>

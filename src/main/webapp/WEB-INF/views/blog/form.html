@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Blog Form</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6f9fc;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 70%;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #333;
+            font-size: 26px;
+        }
+
+        /* FORM */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #444;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #333;
+            transition: border 0.2s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #6c63ff;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 160px;
+            resize: vertical;
+        }
+
+        /* BUTTONS */
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        button[type="submit"] {
+            background: #28a745;
+        }
+
+        button[type="submit"]:hover {
+            background: #218838;
+        }
+
+        button[type="button"] {
+            background: #6c63ff;
+        }
+
+        button[type="button"]:hover {
+            background: #4e45ff;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+    <h2 th:text="${blog.id == null ? 'Create Blog' : 'Update Blog'}"></h2>
+
+    <form th:action="${blog.id == null} ? @{/blogs/create} : @{/blogs/update/{id}(id=${blog.id})}"
+          th:object="${blog}"
+          method="post">
+
+        <!-- Giữ ID khi update -->
+        <input type="hidden" th:field="*{id}">
+
+        <label>Title:</label>
+        <input type="text" th:field="*{title}" required>
+
+        <label>Content:</label>
+        <textarea th:field="*{content}" required></textarea>
+
+        <label>Category:</label>
+        <select th:field="*{category}" required>
+            <option value="">-- Chọn Category --</option>
+            <option th:each="c : ${categories}"
+                    th:value="${c.id}"
+                    th:text="${c.name}">
+            </option>
+        </select>
+
+        <button type="submit">Save</button>
+        <a th:href="@{/blogs}">
+            <button type="button">Back</button>
+        </a>
+    </form>
+</div>
+
+</body>
+</html>
+
